@@ -250,3 +250,13 @@ export function resetPrimaryMuscles(): { id: string; muscle: string }[] {
 export function restorePrimaryMuscles(cleared: { id: string; muscle: string }[]) {
   for (const c of cleared) updateRow('exercises', c.id, { primary_muscle_id: c.muscle }, true)
 }
+
+// ---------- body weight ----------
+// One reading per day: saving again for the same date replaces it.
+export function saveWeight(date: string, weight: number, unit: Unit) {
+  const existing = getData()!.weights.find((w) => w.date === date)
+  if (existing) updateRow('weights', existing.id, { weight, unit }, true)
+  else insertRow('weights', { id: uuid(), date, weight, unit, note: null })
+}
+
+export const deleteWeight = (id: string) => deleteRow('weights', id)

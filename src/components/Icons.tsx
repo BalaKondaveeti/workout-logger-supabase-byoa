@@ -28,6 +28,15 @@ export function StatsIcon() {
   )
 }
 
+export function ScaleIcon() {
+  return (
+    <svg {...base}>
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M9 9.5a4 4 0 0 1 6 0M12 9.5l1.2-1.6" />
+    </svg>
+  )
+}
+
 export function PlusIcon() {
   return (
     <svg {...base}>

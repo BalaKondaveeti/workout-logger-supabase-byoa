@@ -123,13 +123,25 @@ create index if not exists gym_sets_log_idx on public.gym_sets (log_id);
 
 -- ---------- row level security: each user sees only their own rows ----------
 
+-- Body weight: one reading per day (morning weigh-in), in the unit it was entered in.
+create table if not exists public.gym_body_weights (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now(),
+  date date not null,
+  weight numeric not null check (weight > 0),
+  unit text not null default 'lb' check (unit in ('kg', 'lb')),
+  note text,
+  unique (user_id, date)
+);
+
 do $rls$
 declare
   t text;
 begin
   foreach t in array array[
     'gym_muscles', 'gym_day_types', 'gym_exercises', 'gym_exercise_secondary_muscles',
-    'gym_days', 'gym_logs', 'gym_sets', 'gym_notes'
+    'gym_days', 'gym_logs', 'gym_sets', 'gym_notes', 'gym_body_weights'
   ] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "own rows" on public.%I', t);

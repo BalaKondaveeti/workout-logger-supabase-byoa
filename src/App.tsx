@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { ErrorNotice } from './components/ErrorNotice'
-import { BarbellIcon, MenuIcon, PlusIcon, StatsIcon } from './components/Icons'
+import { BarbellIcon, MenuIcon, PlusIcon, ScaleIcon, StatsIcon } from './components/Icons'
 import { Login } from './components/Login'
 import { Setup } from './components/Setup'
 import { today } from './lib/dates'
@@ -12,6 +12,7 @@ import { initSupabase, sb } from './lib/supabase'
 import { EditExercise, ExerciseDetail } from './pages/ExerciseDetail'
 import { Home } from './pages/Home'
 import { Stats } from './pages/Stats'
+import { Weight } from './pages/Weight'
 import { AddExercise, ChangeExercise, NewExercise } from './pages/AddExercise'
 import { MergeExercises } from './pages/MergeExercises'
 import { ExerciseScreen, LogDay } from './pages/LogDay'
@@ -21,6 +22,7 @@ import { MuscleDetail } from './pages/MuscleDetail'
 const TABS = [
   { section: 'home', href: '#/', label: 'Home', icon: <BarbellIcon />, showLabel: true },
   { section: 'log', href: '#/log', label: 'Log', icon: <PlusIcon />, showLabel: true },
+  { section: 'weight', href: '#/weight', label: 'Weight', icon: <ScaleIcon />, showLabel: true },
   { section: 'stats', href: '#/stats', label: 'Stats', icon: <StatsIcon />, showLabel: true },
   { section: 'menu', href: '#/menu', label: 'Menu', icon: <MenuIcon />, showLabel: false },
 ]
@@ -135,7 +137,7 @@ function Main({ userId, email, onChangeProject }: { userId: string; email?: stri
   }
 
   const { parts, query } = parseRoute(hash)
-  const section = parts[0] === 'menu' ? 'menu' : parts[0] === 'log' ? 'log' : parts[0] === 'stats' ? 'stats' : 'home'
+  const section = parts[0] === 'menu' ? 'menu' : parts[0] === 'log' ? 'log' : parts[0] === 'stats' ? 'stats' : parts[0] === 'weight' ? 'weight' : 'home'
 
   return (
     <>
@@ -162,6 +164,8 @@ function Main({ userId, email, onChangeProject }: { userId: string; email?: stri
           <ChangeExercise key={hash} date={parts[1]} logId={parts[3]} />
         ) : parts[0] === 'log' && parts[2] === 'x' && parts[3] ? (
           <ExerciseScreen key={parts[3]} date={parts[1]} logId={parts[3]} />
+        ) : parts[0] === 'weight' ? (
+          <Weight />
         ) : parts[0] === 'stats' ? (
           <Stats />
         ) : parts[0] === 'merge' ? (

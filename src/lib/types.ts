@@ -52,6 +52,9 @@ export type GymSet = Row & {
 
 export type Note = Row & { body: string; updated_at: string }
 
+// One body-weight reading per day (morning weigh-in), stored in the unit it was entered in.
+export type BodyWeight = Row & { date: string; weight: number; unit: Unit; note: string | null }
+
 export type Data = {
   muscles: Muscle[]
   exercises: Exercise[]
@@ -61,6 +64,7 @@ export type Data = {
   sets: GymSet[]
   notes: Note[]
   dayTypes: DayType[]
+  weights: BodyWeight[]
 }
 
 export type Table = keyof Data
@@ -74,10 +78,11 @@ export const TABLES: Record<Table, string> = {
   sets: 'gym_sets',
   notes: 'gym_notes',
   dayTypes: 'gym_day_types',
+  weights: 'gym_body_weights',
 }
 
 // Tables added after launch: until their SQL is run, loading treats them as empty.
-export const OPTIONAL_TABLES: Table[] = ['dayTypes']
+export const OPTIONAL_TABLES: Table[] = ['dayTypes', 'weights']
 
 // Columns added after launch whose writes are dropped (not failed) until their SQL is run.
 export const OPTIONAL_COLUMNS: Partial<Record<Table, string[]>> = { sets: ['done_at'], days: ['type_ids'] }

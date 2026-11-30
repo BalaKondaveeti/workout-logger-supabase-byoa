@@ -23,6 +23,8 @@
   --font-size-stat: 32px;
   --font-size-stat-sm: 26px; /* compact tiles on Home */
   --font-size-hero: 40px; /* numbers in Home's visit panel */
+  --font-size-weigh: 48px; /* the weigh-in number */
+  --weigh-step: 56px; /* − / + buttons on the weigh-in */
   --font-size-star: 28px;
   --font-size-axis: 10px; /* chart axis labels (SVG units) */
   --font-weight: 400;

@@ -2148,3 +2148,127 @@ input[type='time'].input {
   line-height: 1.05;
   color: var(--hero-text);
 }
+
+/* Body weight: weigh-in card (Home + Weight page) */
+.weigh-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.weigh-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.weigh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.weigh-step {
+  flex: none;
+  width: var(--weigh-step);
+  height: var(--weigh-step);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-heavy);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.weigh-step:active {
+  transform: scale(0.94);
+}
+
+.weigh-value {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.weigh-input {
+  width: 100%;
+  min-width: 0;
+  max-width: 5.5ch;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--note-border-width) solid var(--border);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-weigh);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+
+.weigh-input:focus {
+  border-bottom-color: var(--accent);
+}
+
+.weigh-unit {
+  color: var(--muted);
+  font-weight: var(--font-weight-bold);
+}
+
+.weigh-done {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.weigh-done .grow {
+  display: flex;
+  flex-direction: column;
+}
+
+.weigh-done-value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-stat-sm);
+  font-weight: var(--font-weight-black);
+}
+
+.weigh-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.weigh-chart .hint {
+  margin: 0;
+}
+
+.segmented-sm {
+  width: auto;
+}
+
+.weigh-hist {
+  width: 100%;
+  gap: var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.weigh-hist-value {
+  font-variant-numeric: tabular-nums;
+}
