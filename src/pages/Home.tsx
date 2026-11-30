@@ -1,6 +1,5 @@
 import { PageHeader, Stat } from '../components/Bits'
 import { Feed } from '../components/Feed'
-import { WeighInCard } from './Weight'
 import { Heatmap } from '../components/Heatmap'
 import { Freshness } from '../components/SaveStatus'
 import { daySplitIds } from '../lib/types'
@@ -22,7 +21,6 @@ export function Home() {
   return (
     <div className="page">
       <PageHeader title={<h1 className="large-title">Gym</h1>} right={<Freshness />} />
-      <WeighInCard />
       <section className="section card card-pad">
         <h2>Activity</h2>
         <Heatmap values={ix.setsPerDate} onTap={(d) => (window.location.hash = `#/log/${d}`)} />

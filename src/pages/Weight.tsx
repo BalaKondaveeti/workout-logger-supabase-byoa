@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PageHeader, Stat } from '../components/Bits'
 import { Chart } from '../components/Chart'
-import { addDays, daysBetween, longDate, shortDate, today } from '../lib/dates'
+import { addDays, longDate, shortDate, today } from '../lib/dates'
 import { deleteWeight, saveWeight } from '../lib/actions'
 import { useIndex } from '../lib/derive'
 import { setPref, usePrefs, type WeightRange } from '../lib/prefs'
@@ -101,43 +101,6 @@ function WeighInForm({
         </div>
       )}
     </div>
-  )
-}
-
-// Home: asks for today's weight until it's logged, then shows a one-line summary.
-export function WeighInCard() {
-  const { list, value, unit } = useWeights()
-  const now = today()
-  const todays = list.find((w) => w.date === now)
-  const before = [...list].reverse().find((w) => w.date < now)
-  if (todays) {
-    const diff = before ? value(todays) - value(before) : null
-    return (
-      <a className="section card weigh-done" href="#/weight">
-        <span className="grow">
-          <span className="muted small">Today’s weight</span>
-          <strong className="weigh-done-value">
-            {num(value(todays))} {unit}
-          </strong>
-        </span>
-        {diff !== null && (
-          <span className="muted small">
-            {signed(round1(diff))} since {daysBetween(before!.date, now) === 1 ? 'yesterday' : shortDate(before!.date)}
-          </span>
-        )}
-      </a>
-    )
-  }
-  return (
-    <section className="section card card-pad weigh-card">
-      <div className="inline">
-        <h2 className="grow">Morning weigh-in</h2>
-        <a className="link-btn small" href="#/weight">
-          Graph
-        </a>
-      </div>
-      <WeighInForm key={list.length} date={now} initial={before ? value(before) : null} unit={unit} />
-    </section>
   )
 }
 
