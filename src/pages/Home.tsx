@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { PageHeader, Stat } from '../components/Bits'
 import { Feed } from '../components/Feed'
 import { Heatmap } from '../components/Heatmap'
 import { Freshness } from '../components/SaveStatus'
 import { daySplitIds } from '../lib/types'
+import { pruneEmptyLogs } from '../lib/actions'
 import { useIndex } from '../lib/derive'
 import { usePrefs } from '../lib/prefs'
 import { restLevel } from '../lib/stats'
@@ -11,6 +13,9 @@ import { addDays, daysBetween, shortDate, today } from '../lib/dates'
 export function Home() {
   const ix = useIndex()
   const now = today()
+  useEffect(() => {
+    pruneEmptyLogs() // exercises added but never given a set aren't kept
+  }, [])
   const visits = ix.dates.filter((d) => d <= now)
   const last = visits[0]
   const since = last ? daysBetween(last, now) : null

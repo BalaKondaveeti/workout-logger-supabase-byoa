@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { AutoTextarea, MuscleTags, PageHeader, Stars } from '../components/Bits'
 import { DownIcon, UpIcon, CloseIcon, RightIcon, StatsIcon } from '../components/Icons'
 import { SaveStatus } from '../components/SaveStatus'
-import { addedSets, addSet, deleteLog, deleteSet, moveLog, setDaySplits, trashDay, updateDay } from '../lib/actions'
+import { addedSets, addSet, deleteLog, deleteSet, moveLog, pruneEmptyLog, pruneEmptyLogs, setDaySplits, trashDay, updateDay } from '../lib/actions'
 import { byName, lastTime, useIndex } from '../lib/derive'
 import { daysBetween, durationMinutes, hhmm, isISODate, isLiveSession, loggingDate, longDate, nowTime, prettyDuration, prettySeconds, sessionTime, shortDate, timeOf, today } from '../lib/dates'
 import { closeExercise, exerciseHref, markOpenedInApp, openChangeExercise, openExercise } from '../lib/nav'
@@ -156,6 +156,19 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
   const flashTimer = useRef(0)
   const [leaving, setLeaving] = useState<string | null>(null) // where we were going when the reps sheet opened
   const dayHref = `#/log/${date}`
+
+  // Leaving with no sets logged (and no notes) removes the entry. Not when going to this
+  // entry's Change screen or the exercise's History & charts (you come back to it).
+  useEffect(
+    () => () => {
+      window.setTimeout(() => {
+        const h = window.location.hash
+        if (h.startsWith(exerciseHref(date, logId)) || h.startsWith('#/exercise/')) return
+        pruneEmptyLog(logId)
+      }, 0)
+    },
+    [date, logId],
+  )
 
   const log = ix.data.logs.find((l) => l.id === logId)
   const sets = log ? (ix.setsOfLog.get(log.id) ?? []) : []
@@ -509,6 +522,11 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
   const ix = useIndex()
   const day = ix.dayByDate.get(date)
   const logs = day ? (ix.logsOfDay.get(day.id) ?? []) : []
+
+  // clear out exercises that were added but never got a set
+  useEffect(() => {
+    pruneEmptyLogs()
+  }, [])
 
   // old links (#/log/<date>?log=<id>) open that exercise's screen
   useEffect(() => {

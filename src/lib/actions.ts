@@ -81,6 +81,27 @@ export function addSet(logId: string): string {
 }
 
 export const deleteLog = (id: string) => deleteRow('logs', id)
+
+// An exercise entry with no sets and no notes is just a placeholder: it isn't kept.
+// (One with a note but no sets stays, e.g. "skipped, machine taken".)
+function isEmptyLog(d: NonNullable<ReturnType<typeof getData>>, l: Log) {
+  return !l.notes?.trim() && !d.sets.some((s) => s.log_id === l.id)
+}
+
+// Removes one entry if it's empty.
+export function pruneEmptyLog(id: string) {
+  const d = getData()
+  const l = d?.logs.find((x) => x.id === id)
+  if (d && l && isEmptyLog(d, l)) deleteLog(id)
+}
+
+// Removes every empty entry on live days (days in Recently deleted are left alone).
+export function pruneEmptyLogs() {
+  const d = getData()
+  if (!d) return
+  const live = new Set(d.days.filter((x) => !x.deleted_at).map((x) => x.id))
+  for (const l of d.logs) if (live.has(l.day_id) && isEmptyLog(d, l)) deleteLog(l.id)
+}
 // Deleting a day moves it to Menu → Recently deleted; only "Delete permanently" there removes it.
 export const trashDay = (id: string) => updateRow('days', id, { deleted_at: new Date().toISOString() }, true)
 
