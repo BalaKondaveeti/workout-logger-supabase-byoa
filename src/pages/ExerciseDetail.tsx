@@ -1,3 +1,4 @@
+import { useDayPreview } from '../components/DayPreview'
 import { useState } from 'react'
 import { AutoTextarea, MuscleTags, PageHeader, Stars, Stat } from '../components/Bits'
 import { SearchSelect } from '../components/SearchSelect'
@@ -16,6 +17,7 @@ import { convert, fmtSets, num } from '../lib/units'
 
 export function ExerciseDetail({ id }: { id: string }) {
   const ix = useIndex()
+  const preview = useDayPreview()
   const { displayUnit, weightChart } = usePrefs()
   const [merged, setMerged] = useState(() => (lastMerge?.targetId === id ? lastMerge : null))
   const ex = ix.exercise.get(id)
@@ -79,8 +81,9 @@ export function ExerciseDetail({ id }: { id: string }) {
 
       <section className="section card card-pad">
         <h2>Activity</h2>
-        <Heatmap values={setsPerDate(ix, logs)} onTap={(d) => (window.location.hash = `#/log/${d}`)} />
+        <Heatmap values={setsPerDate(ix, logs)} onTap={preview.open} />
       </section>
+      {preview.sheet}
 
       <section className="stats">
         <Stat label="Last performed" value={st.last ? shortDate(st.last) : '—'} sub={st.last ? relativeDay(st.last) : undefined} />

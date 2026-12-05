@@ -1,3 +1,4 @@
+import { useDayPreview } from '../components/DayPreview'
 import { useEffect } from 'react'
 import { PageHeader, Stat } from '../components/Bits'
 import { Feed } from '../components/Feed'
@@ -12,6 +13,7 @@ import { addDays, daysBetween, shortDate, today } from '../lib/dates'
 
 export function Home() {
   const ix = useIndex()
+  const preview = useDayPreview()
   const now = today()
   useEffect(() => {
     pruneEmptyLogs() // exercises added but never given a set aren't kept
@@ -28,7 +30,7 @@ export function Home() {
       <PageHeader title={<h1 className="large-title">Gym</h1>} right={<Freshness />} />
       <section className="section card card-pad">
         <h2>Activity</h2>
-        <Heatmap values={ix.setsPerDate} onTap={(d) => (window.location.hash = `#/log/${d}`)} />
+        <Heatmap values={ix.setsPerDate} onTap={preview.open} />
       </section>
       <section className="stats stats-3 stats-compact visit-hero" data-level={level}>
         <Stat
@@ -42,6 +44,7 @@ export function Home() {
         <Stat label="Last 30 days" value={visits30} sub={visits30 === 1 ? 'visit' : 'visits'} highlight />
       </section>
       <SplitGaps />
+      {preview.sheet}
       <section className="section">
         <h2>Gym sessions</h2>
         <Feed />
@@ -54,7 +57,7 @@ export function Home() {
 const SPLIT_LATE_DAYS = 4
 
 // Days since each split was last done, and its usual gap. Longest-ago first, so the top one is
-// what's due next. Tap a split to open the last day it was done.
+// what's due next.
 function SplitGaps() {
   const ix = useIndex()
   const { homeHiddenSplits } = usePrefs()
@@ -102,11 +105,7 @@ function SplitGaps() {
               {r.avgGap !== null && <span className="stat-sub muted">usually {Math.round(r.avgGap * 10) / 10}d</span>}
             </>
           )
-          return r.last ? (
-            <a key={r.t.id} className={cls} href={`#/log/${r.last}`}>
-              {body}
-            </a>
-          ) : (
+          return (
             <div key={r.t.id} className={cls}>
               {body}
             </div>

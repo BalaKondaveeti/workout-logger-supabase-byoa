@@ -1,3 +1,4 @@
+import { useDayPreview } from '../components/DayPreview'
 import { PageHeader, Stat } from '../components/Bits'
 import { Chart } from '../components/Chart'
 import { Feed } from '../components/Feed'
@@ -24,6 +25,7 @@ function ExerciseLinks({ list }: { list: Exercise[] }) {
 
 export function MuscleDetail({ id }: { id: string }) {
   const ix = useIndex()
+  const preview = useDayPreview()
   const muscle = ix.muscle.get(id)
   if (!muscle) return <p className="empty">Muscle not found.</p>
 
@@ -53,8 +55,9 @@ export function MuscleDetail({ id }: { id: string }) {
       />
       <section className="section card card-pad">
         <h2>Activity</h2>
-        <Heatmap values={setsPerDate(ix, logs)} onTap={(d) => (window.location.hash = `#/log/${d}`)} />
+        <Heatmap values={setsPerDate(ix, logs)} onTap={preview.open} />
       </section>
+      {preview.sheet}
       <section className="stats">
         <Stat label="Last trained" value={last ? shortDate(last) : '—'} />
         <Stat label="Days since" value={last ? daysBetween(last, today()) : '—'} />

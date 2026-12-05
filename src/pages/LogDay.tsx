@@ -1,8 +1,10 @@
 import { daySplitIds } from '../lib/types'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, useLayoutEffect, type InputHTMLAttributes } from 'react'
 import { AutoTextarea, MuscleTags, PageHeader, Stars } from '../components/Bits'
 import { DownIcon, UpIcon, CloseIcon, RightIcon, StatsIcon } from '../components/Icons'
 import { SaveStatus } from '../components/SaveStatus'
+import { LockToggle } from '../components/LockToggle'
+import { useDayLock } from '../lib/lock'
 import { addedSets, addSet, deleteLog, deleteSet, moveLog, pruneEmptyLog, pruneEmptyLogs, setDaySplits, trashDay, updateDay } from '../lib/actions'
 import { byName, lastTime, useIndex } from '../lib/derive'
 import { daysBetween, durationMinutes, hhmm, isISODate, isLiveSession, loggingDate, longDate, nowTime, prettyDuration, prettySeconds, sessionTime, shortDate, timeOf, today } from '../lib/dates'
@@ -83,6 +85,16 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
   )
 }
 
+// A time box whose picker "Reset" clears it. iOS resets to the input's default value, and React
+// keeps that equal to the current value, so Reset did nothing; we keep the default empty instead.
+function TimeInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  const ref = useRef<HTMLInputElement>(null)
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.defaultValue = ''
+  })
+  return <input {...props} type="time" ref={ref} />
+}
+
 function SetRow({ set, n, date, focus, showSides, flash }: { set: GymSet; n: number; date: string; focus: boolean; showSides: boolean; flash: boolean }) {
   const [noteOpen, setNoteOpen] = useState(!!set.note)
   const patch = (p: Partial<GymSet>) => updateRow('sets', set.id, p)
@@ -102,7 +114,7 @@ function SetRow({ set, n, date, focus, showSides, flash }: { set: GymSet; n: num
         </button>
         <span className="times">×</span>
         <NumInput label={`Set ${n} reps`} placeholder="Reps" value={set.reps} onChange={(reps) => patch({ reps })} autoFocus={focus} className="reps" />
-        <button type="button" className="icon-btn" aria-label={`Remove set ${n}`} onClick={() => deleteSet(set.id)}>
+        <button type="button" className="icon-btn set-remove" aria-label={`Remove set ${n}`} onClick={() => deleteSet(set.id)}>
           <CloseIcon />
         </button>
       </div>
@@ -120,12 +132,11 @@ function SetRow({ set, n, date, focus, showSides, flash }: { set: GymSet; n: num
           </button>
         )}
         {set.done_at ? (
-          <input
-            type="time"
+          <TimeInput
             className="set-time"
             aria-label={`Set ${n} time`}
             value={timeOf(set.done_at)}
-            onChange={(e) => e.target.value && patch({ done_at: sessionTime(date, e.target.value) })}
+            onChange={(e) => patch({ done_at: e.target.value ? sessionTime(date, e.target.value) : null })}
           />
         ) : (
           <button type="button" className="link-btn set-time-add" onClick={() => patch({ done_at: isLiveSession(date) ? new Date().toISOString() : sessionTime(date, timeOf(new Date().toISOString())) })}>
@@ -156,6 +167,7 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
   const flashTimer = useRef(0)
   const [leaving, setLeaving] = useState<string | null>(null) // where we were going when the reps sheet opened
   const dayHref = `#/log/${date}`
+  const lock = useDayLock(date)
 
   // Leaving with no sets logged (and no notes) removes the entry. Not when going to this
   // entry's Change screen or the exercise's History & charts (you come back to it).
@@ -233,12 +245,20 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
         back={dayHref}
         onBack={() => go(dayHref)}
         title={<h1 className="ellipsis">{ex?.name ?? 'Unknown exercise'}</h1>}
-        right={<SaveStatus />}
+        right={
+          <span className="inline head-right">
+            {lock.past && <LockToggle locked={lock.locked} onUnlock={lock.unlock} onLock={lock.lock} />}
+            <SaveStatus />
+          </span>
+        }
       />
       <div className="ex-screen-meta">
         <p className="hint grow">
           {loggingDate(date)}
-          {dayLogs.length > 1 ? ` · exercise ${pos + 1} of ${dayLogs.length}` : ''} ·{' '}
+          {dayLogs.length > 1 ? ` · exercise ${pos + 1} of ${dayLogs.length}` : ''}
+          {!lock.locked && (
+            <>
+          {' '}·{' '}
           <button type="button" className="link-btn small" onClick={() => openChangeExercise(date, log.id)}>
             Wrong exercise? Change
           </button>{' '}
@@ -254,12 +274,16 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
           >
             Remove exercise
           </button>
+            </>
+          )}
         </p>
         <a className="btn btn-sm ex-history-btn" href={`#/exercise/${log.exercise_id}`}>
           <StatsIcon /> History & charts
         </a>
       </div>
 
+      {lock.locked && <p className="lock-note">Past day, view only. Tap the pencil to edit.</p>}
+      <fieldset className="lock-scope" disabled={lock.locked}>
       <section className="section card card-pad">
         {ex && (
           <label className="field">
@@ -366,10 +390,11 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
           <span className="small">{log.rating ? 'Rating' : 'Rate this exercise'}</span>
           <Stars value={log.rating} onChange={(rating) => updateRow('logs', log.id, { rating }, true)} />
         </div>
-        <button type="button" className="btn btn-primary btn-block btn-big" onClick={done}>
-          Done
-        </button>
       </section>
+      </fieldset>
+      <button type="button" className="btn btn-primary btn-block btn-big" onClick={done}>
+        Done
+      </button>
 
 
       {leaving !== null && empties.length > 0 && (
@@ -394,7 +419,7 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
 }
 
 // One exercise on the day screen: a plain row that opens its own screen (nothing expands here).
-function ExerciseLink({ log, date, isFirst, isLast }: { log: Log; date: string; isFirst: boolean; isLast: boolean }) {
+function ExerciseLink({ log, date, isFirst, isLast, locked }: { log: Log; date: string; isFirst: boolean; isLast: boolean; locked?: boolean }) {
   const ix = useIndex()
   const { displayUnit } = usePrefs()
   const ex = ix.exercise.get(log.exercise_id)
@@ -415,6 +440,7 @@ function ExerciseLink({ log, date, isFirst, isLast }: { log: Log; date: string; 
         </span>
         <RightIcon />
       </a>
+      {!locked && (
       <div className="reorder">
         <button type="button" className="icon-btn" aria-label={`Move ${ex?.name ?? 'exercise'} up`} disabled={isFirst} onClick={() => moveLog(log.id, -1)}>
           <UpIcon />
@@ -423,6 +449,7 @@ function ExerciseLink({ log, date, isFirst, isLast }: { log: Log; date: string; 
           <DownIcon />
         </button>
       </div>
+      )}
     </div>
   )
 }
@@ -522,6 +549,7 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
   const ix = useIndex()
   const day = ix.dayByDate.get(date)
   const logs = day ? (ix.logsOfDay.get(day.id) ?? []) : []
+  const lock = useDayLock(date)
 
   // clear out exercises that were added but never got a set
   useEffect(() => {
@@ -537,12 +565,24 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
 
   return (
     <div className="page has-bottom-action">
-      <PageHeader back="#/" title={<h1 className="ellipsis">{loggingDate(date)}</h1>} right={<SaveStatus />} />
-      <div className="bottom-action">
-        <a className="btn btn-primary btn-block btn-big" href={`#/log/${date}/add`}>
-          + Add exercise
-        </a>
-      </div>
+      <PageHeader
+        back="#/"
+        title={<h1 className="ellipsis">{loggingDate(date)}</h1>}
+        right={
+          <span className="inline head-right">
+            {lock.past && <LockToggle locked={lock.locked} onUnlock={lock.unlock} onLock={lock.lock} />}
+            <SaveStatus />
+          </span>
+        }
+      />
+      {lock.locked && <p className="lock-note">Past day, view only. Tap the pencil to edit.</p>}
+      {!lock.locked && (
+        <div className="bottom-action">
+          <a className="btn btn-primary btn-block btn-big" href={`#/log/${date}/add`}>
+            + Add exercise
+          </a>
+        </div>
+      )}
 
       <section className="section card card-pad">
         <label className="field">
@@ -555,14 +595,15 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
             onChange={(e) => e.target.value && window.location.replace(`#/log/${e.target.value}`)}
           />
         </label>
+        <fieldset className="lock-scope lock-inline" disabled={lock.locked}>
         <div className="times-grid">
           {(['check_in', 'check_out'] as const).map((k) => (
             <div className="field" key={k}>
               <span>{k === 'check_in' ? 'Check-in' : 'Check-out'}</span>
               <div className="inline">
-                <input
+                <TimeInput
                   className="input grow"
-                  type="time"
+                  aria-label={k === 'check_in' ? 'Check-in' : 'Check-out'}
                   value={hhmm(day?.[k] ?? null)}
                   onChange={(e) => updateDay(date, { [k]: e.target.value || null })}
                 />
@@ -592,17 +633,20 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
             onChange={(e) => updateDay(date, { notes: e.target.value || null })}
           />
         </label>
+        </fieldset>
       </section>
 
       <section className="section">
         <h2>Exercises</h2>
-        {logs.length === 0 && <p className="hint">Nothing logged for this day yet. Tap “+ Add exercise” below.</p>}
+        {logs.length === 0 && (
+          <p className="hint">{lock.locked ? 'Nothing was logged on this day.' : 'Nothing logged for this day yet. Tap “+ Add exercise” below.'}</p>
+        )}
         {logs.map((l, i) => (
-          <ExerciseLink key={l.id} log={l} date={date} isFirst={i === 0} isLast={i === logs.length - 1} />
+          <ExerciseLink key={l.id} log={l} date={date} isFirst={i === 0} isLast={i === logs.length - 1} locked={lock.locked} />
         ))}
       </section>
 
-      {day && (
+      {day && !lock.locked && (
         <button
           type="button"
           className="btn btn-danger btn-block"

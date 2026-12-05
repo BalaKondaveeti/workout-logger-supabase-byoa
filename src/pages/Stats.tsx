@@ -1,3 +1,4 @@
+import { useDayPreview } from '../components/DayPreview'
 import { daySplitIds } from '../lib/types'
 import { PageHeader, Stat } from '../components/Bits'
 import { Chart } from '../components/Chart'
@@ -18,6 +19,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10
 
 export function Stats() {
   const ix = useIndex()
+  const preview = useDayPreview()
   const { statsRange } = usePrefs()
   const range = RANGES.find((r) => r.value === statsRange) ?? RANGES[1]
   const now = today()
@@ -126,8 +128,9 @@ export function Stats() {
 
       <section className="section card card-pad">
         <h2>Activity</h2>
-        <Heatmap values={ix.setsPerDate} onTap={(d) => (window.location.hash = `#/log/${d}`)} />
+        <Heatmap values={ix.setsPerDate} onTap={preview.open} />
       </section>
+      {preview.sheet}
 
       {splits.length > 0 && (
         <section className="section">

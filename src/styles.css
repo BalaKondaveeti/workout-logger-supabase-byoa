@@ -2250,3 +2250,78 @@ input[type='time'].input {
 .weigh-hist-value {
   font-variant-numeric: tabular-nums;
 }
+
+/* Past days: view only until the pencil is tapped */
+.lock-scope {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lock-scope.lock-inline {
+  gap: var(--space-3);
+}
+
+.lock-scope:disabled .input {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+  opacity: 1;
+}
+
+.lock-scope:disabled .input::placeholder {
+  color: transparent;
+}
+
+.lock-scope:disabled .now-btn,
+.lock-scope:disabled .split-manage,
+.lock-scope:disabled .add-set,
+.lock-scope:disabled .set-remove,
+.lock-scope:disabled .set-time-add,
+.lock-scope:disabled .link-btn {
+  display: none;
+}
+
+.lock-scope:disabled .chip:not(.on) {
+  display: none;
+}
+
+.lock-scope:disabled button,
+.lock-scope:disabled input {
+  cursor: default;
+}
+
+.lock-note {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.head-right {
+  gap: var(--space-2);
+}
+
+.lock-toggle {
+  color: var(--accent);
+}
+
+.day-preview h3 {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h2);
+}
+
+.day-preview .day-meta {
+  padding: 0;
+}
+
+.day-preview-list {
+  margin: 0 calc(-1 * var(--space-4));
+}
