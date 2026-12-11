@@ -59,10 +59,10 @@ export function DayMeta({ day, exercises, sets }: { day: Day; exercises: number;
             {type.name}
           </span>
         ))}
-        {day.pre_workout && <span className="chip-static energy">⚡ Pre-workout</span>}
+        {day.pre_workout && <span className="chip-static energy">Pre-workout</span>}
         {exercises > 0 && (
           <span className="chip-static">
-            {exercises} exercise{exercises === 1 ? '' : 's'} · {sets} set{sets === 1 ? '' : 's'}
+            {exercises} exercise{exercises === 1 ? '' : 's'}, {sets} set{sets === 1 ? '' : 's'}
           </span>
         )}
         {day.rating ? <Stars value={day.rating} /> : null}
@@ -109,7 +109,7 @@ export function LogRow({ log, showDate }: { log: Log; showDate?: boolean }) {
               {timing && (
                 <span className="muted">
                   {' '}
-                  · ⏱ {prettySeconds(timing.durationSec)}, {prettySeconds(timing.avgRestSec)} rest
+                  in {prettySeconds(timing.durationSec)}, {prettySeconds(timing.avgRestSec)} rest
                 </span>
               )}
             </div>

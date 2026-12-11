@@ -54,6 +54,10 @@ export function Heatmap({
     const m = parseDate(day).getMonth()
     return !prevDay || parseDate(prevDay).getMonth() !== m ? parseDate(day).toLocaleDateString(undefined, { month: 'short' }) : ''
   })
+  // a month name needs about 3 columns; drop one that would run into the next
+  months.forEach((m, i) => {
+    if (m && months.slice(i + 1, i + 3).some(Boolean)) months[i] = ''
+  })
 
   // weeks share the full width; squares stay square via aspect-ratio
   const cols = { gridTemplateColumns: `var(--heat-label) repeat(${weeks}, minmax(0, 1fr))` }

@@ -109,7 +109,7 @@ export function Stats() {
         ))}
       </div>
       <p className="hint">
-        {range.days ? `Last ${range.days / 7} weeks` : first ? `Since ${shortDate(first)}` : 'No visits yet'} · {shortDate(start)} – today
+        {range.days ? `Last ${range.days / 7} weeks` : first ? `Since ${shortDate(first)}` : 'No visits yet'}, {shortDate(start)} to today
       </p>
 
       <section className="stats">
@@ -139,7 +139,7 @@ export function Stats() {
             {splits.map(({ t, n }) => (
               <span key={t!.id} className="chip-static chip-type">
                 <span className="dot" style={{ background: t!.color }} />
-                {t!.name} · {n}
+                {t!.name}: {n}
               </span>
             ))}
           </div>
@@ -160,7 +160,7 @@ export function Stats() {
                     <span className="dot" style={{ background: m?.color }} />
                     <span className="grow row-title">{r.ex!.name}</span>
                     <span className="stat-row-num">
-                      {r.dates.size}× <span className="muted small">· {r.sets} sets · {shortDate(r.last)}</span>
+                      {r.dates.size}× <span className="muted small">{r.sets} sets, {shortDate(r.last)}</span>
                     </span>
                   </a>
                 )
@@ -180,7 +180,7 @@ export function Stats() {
                   <span className="dot" style={{ background: r.m!.color }} />
                   <span className="grow row-title">{r.m!.name}</span>
                   <span className="stat-row-num">
-                    {r.dates.size}× <span className="muted small">· {r.sets} sets</span>
+                    {r.dates.size}× <span className="muted small">{r.sets} sets</span>
                   </span>
                 </a>
               ))}

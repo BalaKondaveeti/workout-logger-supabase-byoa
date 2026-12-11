@@ -1,29 +1,37 @@
 /*
  * Design tokens. Restyle the whole app by editing this file only.
  * Every color, font, size, radius and spacing value in styles.css comes from here.
- * Style: "chalk & glow". A grainy gradient wash (mint, lime, sky) behind slightly see-through
- * grouped cards; one green accent (matching the activity calendar); a condensed scoreboard face
- * for numbers and titles. The one loud element is Home's visit panel, a grainy gradient whose
- * color is your status: green on track, amber after 1 day, red after 3.
+ *
+ * Style: "logbook". A quiet, solid, native-feeling shell: flat grey ground, white (or near-black)
+ * grouped surfaces, ink controls, system text. Colour is only ever information:
+ *  - green is your training data (activity calendar, charts),
+ *  - each split and muscle keeps its own colour (dots),
+ *  - status colours (green / amber / red) say how long since you trained.
+ * The one loud element is Home's status panel, a solid block in your status colour, and the
+ * big numbers everywhere are set in a condensed scoreboard face.
  */
 :root {
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-size: 16px;
-  --font-size-input: 16px; /* never below 16px: iOS zooms into smaller inputs */
-  --font-size-sm: 13px;
-  --font-size-xs: 11px;
-  --font-size-md: 17px; /* exercise card titles */
-  --font-size-lg: 20px;
+
+  /* type scale (iOS text styles) */
+  --font-size: 17px; /* body */
+  --font-size-input: 17px; /* never below 16px: iOS zooms into smaller inputs */
+  --font-size-sm: 15px; /* secondary text */
+  --font-size-xs: 13px; /* captions, labels, tab bar */
+  --font-size-2xs: 11px; /* only tiny chart and calendar labels */
+  --font-size-md: 17px; /* row titles */
+  --font-size-lg: 20px; /* card titles, inline header titles */
   --font-size-xl: 28px;
-  --font-size-title: 40px; /* large page titles */
-  --font-size-h2: 21px; /* section headings */
-  --font-size-num: 20px; /* set inputs */
-  --font-size-stat: 32px;
-  --font-size-stat-sm: 26px; /* compact tiles on Home */
-  --font-size-hero: 40px; /* numbers in Home's visit panel */
-  --font-size-weigh: 48px; /* the weigh-in number */
+  --font-size-title: 36px; /* large page titles (display face) */
+  --font-size-h2: 20px; /* section headings */
+  --font-size-num: 22px; /* set inputs */
+  --font-size-stat: 30px; /* numbers on stat sheets (display face) */
+  --font-size-stat-sm: 28px;
+  --font-size-hero: 64px; /* days since last visit */
+  --font-size-hero-side: 30px; /* the other numbers on the status panel */
+  --font-size-weigh: 56px; /* the weigh-in number */
   --weigh-step: 56px; /* − / + buttons on the weigh-in */
   --font-size-star: 28px;
   --font-size-axis: 10px; /* chart axis labels (SVG units) */
@@ -31,84 +39,84 @@
   --font-weight-medium: 500;
   --font-weight-bold: 600;
   --font-weight-heavy: 700;
-  --font-weight-black: 800;
+  --font-weight-black: 700;
+  --tracking-display: -0.01em;
 
-  --bg: #d6f5e3; /* page top colour (status bar); the full gradient is --page-base */
-  --card: #ffffff;
-  --card-glass: rgb(255 255 255 / 0.66); /* cards and tiles on the page: the colour shows through */
-  --input: #f2f2f7; /* fields sitting on cards */
+  /* ground and surfaces */
+  --bg: #f0f1f4; /* page */
+  --card: #ffffff; /* grouped surfaces */
+  --card-glass: var(--card);
+  --input: #f0f1f4; /* fields sitting on cards */
   --input-on-bg: #ffffff; /* fields sitting on the page */
-  --surface: #f2f2f7; /* quiet buttons, chips */
-  --surface-2: #e5e5ea;
-  --text: #0b0b0c;
-  --muted: #6e6e73;
-  --border: #e5e5ea;
-  --accent: #15803d; /* buttons, links, selected states, chart line */
-  --accent-2: #1d9a52; /* other end of the primary button gradient */
+  --surface: #eceef1; /* quiet buttons, chips */
+  --surface-2: #e1e3e8; /* segmented track */
+  --pressed: #e9ebef; /* row press */
+  --text: #15171c;
+  --muted: #6a6f7a;
+  --border: #e4e6ea; /* hairlines */
+  --border-strong: #c9ccd3;
+
+  /* ink: the interactive colour (buttons, selection, links) */
+  --accent: #15171c;
+  --accent-2: #15171c;
   --accent-text: #ffffff;
-  --accent-soft: #dcfce7; /* tinted backgrounds */
-  --accent-ink: #166534; /* text on tinted backgrounds, highlight numbers */
-  --energy: #f59e0b; /* pre-workout ⚡ */
-  --energy-soft: #fef3c7;
-  --energy-ink: #92400e;
-  --danger: #dc2626;
+  --accent-soft: #eceef1;
+  --accent-ink: #15171c;
+  --link: #15171c;
+
+  /* data: your training (charts, calendar, highlights) */
+  --data: #17944f;
+  --data-soft: #dff3e7;
+
+  /* status */
+  --good: #17944f;
+  --energy: #c77700; /* pre-workout */
+  --energy-soft: #fdf0d8;
+  --energy-ink: #8a5100;
+  --danger: #d92d2d;
   --danger-text: #ffffff;
-  --warn-ink: #ca8a04; /* "Last visit" number: more than 1 day ago */
-  --alert-ink: #dc2626; /* "Last visit" number: more than 3 days ago */
-  --star: #f59e0b;
-  --star-off: #d1d1d6;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.05);
-  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.15);
-  --shadow-pop: 0 10px 32px rgb(0 0 0 / 0.16), 0 2px 6px rgb(0 0 0 / 0.08); /* floating lists */
-  --backdrop: rgb(0 0 0 / 0.35); /* behind bottom sheets */
-  --note-bg: #ffffff; /* notes boxes: white with a dark outline */
-  --note-border: #1c1c1e;
-  --note-border-width: 1.5px;
-  --nav-bg: rgb(255 255 255 / 0.82);
-  --head-bg: rgb(214 245 227 / 0.55);
-  --chart-bar: #86efac;
+  --warn-ink: #b86b00;
+  --alert-ink: #d92d2d;
+  --star: #f2a10c;
+  --star-off: #d5d7dd;
+
+  --shadow: none;
+  --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.12), 0 1px 1px rgb(16 18 24 / 0.04);
+  --shadow-pop: 0 12px 32px rgb(16 18 24 / 0.16), 0 2px 6px rgb(16 18 24 / 0.06); /* floating lists */
+  --backdrop: rgb(10 12 16 / 0.4); /* behind bottom sheets */
+  --note-bg: #ffffff; /* notes boxes keep a visible outline */
+  --note-border: #b9bdc6;
+  --note-border-width: 1px;
+  --nav-bg: rgb(248 248 250 / 0.92);
+  --head-bg: rgb(240 241 244 / 0.92);
+  --chart-bar: #9fd8b5;
   --knob: #ffffff; /* switch thumb */
+  --focus: #3b6cf6; /* keyboard focus ring */
 
-  /* grain: SVG noise tiles laid over gradients */
-  --grain-size: 180px;
-  --grain-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-hero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-btn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-
-  /* the page wash: soft colour blobs behind everything */
-  --page-base: linear-gradient(165deg, #d6f5e3 0%, #e9f8c4 30%, #cfe4ff 65%, #ead6ff 100%);
-  --page-wash: radial-gradient(70% 45% at 0% 0%, rgb(110 231 183 / 0.75), transparent 70%),
-    radial-gradient(60% 40% at 100% 18%, rgb(217 249 112 / 0.7), transparent 70%),
-    radial-gradient(80% 50% at 90% 100%, rgb(125 175 255 / 0.65), transparent 70%),
-    radial-gradient(60% 45% at 0% 70%, rgb(196 160 255 / 0.55), transparent 70%);
-
-  /* Home's visit panel: one gradient per status */
-  --hero-ok: radial-gradient(60% 95% at 92% 0%, rgb(190 242 100 / 0.6), transparent 70%),
-    radial-gradient(70% 110% at 0% 100%, rgb(20 184 166 / 0.55), transparent 70%), linear-gradient(135deg, #064e2b, #0f7a3e);
-  --hero-warn: radial-gradient(60% 95% at 92% 0%, rgb(253 224 71 / 0.55), transparent 70%),
-    radial-gradient(70% 110% at 0% 100%, rgb(249 115 22 / 0.5), transparent 70%), linear-gradient(135deg, #6b3304, #a5520a);
-  --hero-alert: radial-gradient(60% 95% at 92% 0%, rgb(251 113 133 / 0.55), transparent 70%),
-    radial-gradient(70% 110% at 0% 100%, rgb(249 115 22 / 0.45), transparent 70%), linear-gradient(135deg, #5c0d10, #a3181b);
+  /* Home's status panel: solid, one colour per status */
+  --hero-ok: #127a41;
+  --hero-warn: #a85e00;
+  --hero-alert: #c2282b;
   --hero-text: #ffffff;
-  --hero-text-soft: rgb(255 255 255 / 0.8);
-  --hero-divider: rgb(255 255 255 / 0.2);
-  --shadow-hero: 0 12px 32px rgb(6 78 43 / 0.22);
-  --radius-hero: 22px;
+  --hero-text-soft: rgb(255 255 255 / 0.82);
+  --hero-divider: rgb(255 255 255 / 0.24);
+  --shadow-hero: none;
+  --radius-hero: 18px;
 
-  /* activity calendar (GitHub greens): none -> most */
-  --heat-0: #ebedf0;
-  --heat-1: #9be9a8;
-  --heat-2: #40c463;
-  --heat-3: #30a14e;
-  --heat-4: #216e39;
-  --heat-outline: rgb(27 31 35 / 0.06);
-  --heat-today: #0b0b0c;
+  /* activity calendar: none -> most */
+  --heat-0: #e6e8ec;
+  --heat-1: #a8e0bb;
+  --heat-2: #4fbf7a;
+  --heat-3: #23964f;
+  --heat-4: #146b37;
+  --heat-outline: transparent;
+  --heat-today: #15171c;
   --heat-cell-target: 16px; /* calendars fit as many weeks of ~16px squares as the width allows */
   --heat-gap: 3px;
   --heat-radius: 3px;
   --heat-label: 28px; /* Mon / Wed / Fri column */
 
-  --radius: 16px; /* cards */
+  --radius: 14px; /* surfaces */
   --radius-sm: 10px; /* fields, buttons */
   --radius-xs: 6px;
   --radius-pill: 999px;
@@ -118,65 +126,71 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --space-7: 40px;
   --tap: 44px; /* minimum tap target */
-  --tap-lg: 54px;
+  --tap-lg: 52px;
   --content-width: 640px;
-  --nav-height: 60px;
-  --badge-size: 46px; /* date badge on session cards */
+  --nav-height: 56px;
+  --badge-size: 44px; /* date badge on session cards */
+  --dot: 9px; /* split / muscle colour dots */
+  --gap-dot: 6px; /* between a dot and its label */
+  --outline-width: 1.5px; /* outlined buttons */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #052a1f;
-    --card: #1c1c1e;
-    --card-glass: rgb(12 14 22 / 0.5);
-    --input: #2c2c2e;
-    --input-on-bg: #1c1c1e;
-    --surface: #2c2c2e;
-    --surface-2: #3a3a3c;
-    --text: #f5f5f7;
-    --muted: #98989f;
-    --border: #38383a;
-    --accent: #30d158;
-    --accent-2: #8fdc5a;
-    --accent-text: #00210b;
-    --accent-soft: rgb(48 209 88 / 0.16);
-    --accent-ink: #4ade80;
-    --energy: #ffd60a;
-    --energy-soft: rgb(255 214 10 / 0.16);
-    --energy-ink: #ffd60a;
-    --danger: #ff453a;
+    --bg: #000000;
+    --card: #161618;
+    --input: #242427;
+    --input-on-bg: #161618;
+    --surface: #242427;
+    --surface-2: #2f2f33;
+    --pressed: #232326;
+    --text: #f4f4f6;
+    --muted: #9b9ba4;
+    --border: #2a2a2e;
+    --border-strong: #46464c;
+    --accent: #f4f4f6;
+    --accent-2: #f4f4f6;
+    --accent-text: #000000;
+    --accent-soft: #242427;
+    --accent-ink: #f4f4f6;
+    --link: #f4f4f6;
+    --data: #3ccf74;
+    --data-soft: rgb(60 207 116 / 0.16);
+    --good: #3ccf74;
+    --energy: #ffc24d;
+    --energy-soft: rgb(255 194 77 / 0.15);
+    --energy-ink: #ffc24d;
+    --danger: #ff5a52;
     --danger-text: #ffffff;
-    --warn-ink: #ffd60a;
-    --alert-ink: #ff453a;
-    --star: #ffd60a;
-    --star-off: #48484a;
-    --shadow: none;
-    --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.5);
+    --warn-ink: #ffb340;
+    --alert-ink: #ff5a52;
+    --star: #ffc24d;
+    --star-off: #3c3c41;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.6);
     --shadow-pop: 0 12px 36px rgb(0 0 0 / 0.7);
     --backdrop: rgb(0 0 0 / 0.6);
-    --note-bg: rgb(0 0 0 / 0.4);
-    --note-border: #8e8e93;
-    --nav-bg: rgb(10 12 20 / 0.82);
-    --head-bg: rgb(5 42 31 / 0.45);
-    --chart-bar: #1f6f3a;
-    --grain-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    --page-base: linear-gradient(165deg, #052a1f 0%, #06343f 32%, #1b1857 68%, #3a1048 100%);
-    --page-wash: radial-gradient(70% 45% at 0% 0%, rgb(16 185 129 / 0.5), transparent 70%),
-      radial-gradient(60% 40% at 100% 20%, rgb(6 182 212 / 0.38), transparent 70%),
-      radial-gradient(80% 50% at 90% 100%, rgb(168 85 247 / 0.45), transparent 70%),
-      radial-gradient(60% 45% at 0% 72%, rgb(236 72 153 / 0.3), transparent 70%);
-    --shadow-hero: none;
+    --note-bg: #161618;
+    --note-border: #55555c;
+    --nav-bg: rgb(18 18 20 / 0.92);
+    --head-bg: rgb(0 0 0 / 0.88);
+    --chart-bar: #1d6b3c;
+    --knob: #ffffff;
+    --focus: #7c9cff;
+    --hero-ok: #11763f;
+    --hero-warn: #95550a;
+    --hero-alert: #b3262a;
 
-    --heat-0: #161b22;
-    --heat-1: #0e4429;
-    --heat-2: #006d32;
-    --heat-3: #26a641;
-    --heat-4: #39d353;
-    --heat-outline: rgb(255 255 255 / 0.05);
-    --heat-today: #f5f5f7;
+    --heat-0: #1f1f23;
+    --heat-1: #0f4a2a;
+    --heat-2: #137a41;
+    --heat-3: #25a95a;
+    --heat-4: #45dd80;
+    --heat-today: #f4f4f6;
 
     color-scheme: dark;
   }
@@ -184,47 +198,37 @@
 
 /*
  * Overdue: more than 5 days since the last gym visit. App.tsx sets data-mood="overdue"
- * on <html>; the accent and the activity calendar turn red and the page takes a
- * faint red tint. Both blocks set the same properties so the
- * light block never leaks into dark mode.
+ * on <html>; the controls, the data and the calendar turn red. Both blocks set the same
+ * properties so the light block never leaks into dark mode.
  */
 :root[data-mood='overdue'] {
-  --bg: #ffd9dc;
-  --accent-2: #e5484d;
-  --page-base: linear-gradient(165deg, #ffd9dc 0%, #ffe2c7 35%, #ffd0e4 70%, #f5d2ff 100%);
-  --page-wash: radial-gradient(70% 45% at 0% 0%, rgb(252 129 129 / 0.6), transparent 70%),
-    radial-gradient(60% 40% at 100% 18%, rgb(253 186 116 / 0.65), transparent 70%),
-    radial-gradient(80% 50% at 90% 100%, rgb(244 114 182 / 0.55), transparent 70%),
-    radial-gradient(60% 45% at 0% 70%, rgb(254 215 170 / 0.5), transparent 70%);
-  --head-bg: rgb(255 217 220 / 0.55);
-  --accent: #dc2626;
+  --accent: #d92d2d;
+  --accent-2: #d92d2d;
   --accent-text: #ffffff;
-  --accent-soft: #fee2e2;
-  --accent-ink: #b91c1c;
-  --chart-bar: #fca5a5;
-  --heat-1: #fecaca;
-  --heat-2: #f87171;
-  --heat-3: #dc2626;
-  --heat-4: #991b1b;
+  --accent-soft: #fde4e4;
+  --accent-ink: #b42020;
+  --data: #d92d2d;
+  --data-soft: #fde4e4;
+  --chart-bar: #f4a3a3;
+  --heat-1: #f8c4c4;
+  --heat-2: #ec7373;
+  --heat-3: #d92d2d;
+  --heat-4: #9b1c1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-mood='overdue'] {
-    --bg: #3a0a0e;
-    --head-bg: rgb(58 10 14 / 0.5);
-    --accent-2: #ff8a4c;
-    --page-base: linear-gradient(165deg, #3a0a0e 0%, #4a1606 35%, #3d0a2c 70%, #2a0a3a 100%);
-    --page-wash: radial-gradient(70% 45% at 0% 0%, rgb(239 68 68 / 0.45), transparent 70%),
-      radial-gradient(60% 40% at 100% 20%, rgb(249 115 22 / 0.35), transparent 70%),
-      radial-gradient(80% 50% at 90% 100%, rgb(219 39 119 / 0.4), transparent 70%);
-    --accent: #ff453a;
+    --accent: #ff5a52;
+    --accent-2: #ff5a52;
     --accent-text: #ffffff;
-    --accent-soft: rgb(255 69 58 / 0.18);
-    --accent-ink: #ff6961;
+    --accent-soft: rgb(255 90 82 / 0.16);
+    --accent-ink: #ff7b74;
+    --data: #ff5a52;
+    --data-soft: rgb(255 90 82 / 0.16);
     --chart-bar: #7f1d1d;
-    --heat-1: #4c1110;
-    --heat-2: #8b1d1a;
-    --heat-3: #d0342c;
-    --heat-4: #ff5a4f;
+    --heat-1: #4a1513;
+    --heat-2: #8b1f1b;
+    --heat-3: #d0352d;
+    --heat-4: #ff6a60;
   }
 }

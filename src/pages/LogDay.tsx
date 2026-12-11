@@ -1,7 +1,7 @@
 import { daySplitIds } from '../lib/types'
 import { useEffect, useRef, useState, type CSSProperties, useLayoutEffect, type InputHTMLAttributes } from 'react'
 import { AutoTextarea, MuscleTags, PageHeader, Stars } from '../components/Bits'
-import { DownIcon, UpIcon, CloseIcon, RightIcon, StatsIcon } from '../components/Icons'
+import { DownIcon, UpIcon, CloseIcon, PlusIcon, RightIcon, StatsIcon } from '../components/Icons'
 import { SaveStatus } from '../components/SaveStatus'
 import { LockToggle } from '../components/LockToggle'
 import { useDayLock } from '../lib/lock'
@@ -255,17 +255,20 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
       <div className="ex-screen-meta">
         <p className="hint grow">
           {loggingDate(date)}
-          {dayLogs.length > 1 ? ` · exercise ${pos + 1} of ${dayLogs.length}` : ''}
-          {!lock.locked && (
-            <>
-          {' '}·{' '}
-          <button type="button" className="link-btn small" onClick={() => openChangeExercise(date, log.id)}>
-            Wrong exercise? Change
-          </button>{' '}
-          ·{' '}
+          {dayLogs.length > 1 ? `, exercise ${pos + 1} of ${dayLogs.length}` : ''}
+        </p>
+        <a className="btn btn-sm ex-history-btn" href={`#/exercise/${log.exercise_id}`}>
+          <StatsIcon /> History
+        </a>
+      </div>
+      {!lock.locked && (
+        <div className="ex-actions">
+          <button type="button" className="link-btn" onClick={() => openChangeExercise(date, log.id)}>
+            Change exercise
+          </button>
           <button
             type="button"
-            className="link-btn small danger-link"
+            className="link-btn danger-link"
             onClick={() => {
               if (!confirm(`Remove ${ex?.name ?? 'this exercise'} and its ${sets.length} sets from this day?`)) return
               closeExercise(date)
@@ -274,17 +277,13 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
           >
             Remove exercise
           </button>
-            </>
-          )}
-        </p>
-        <a className="btn btn-sm ex-history-btn" href={`#/exercise/${log.exercise_id}`}>
-          <StatsIcon /> History & charts
-        </a>
-      </div>
+        </div>
+      )}
 
       {lock.locked && <p className="lock-note">Past day, view only. Tap the pencil to edit.</p>}
       <fieldset className="lock-scope" disabled={lock.locked}>
       <section className="section card card-pad">
+        <MuscleTags exerciseId={log.exercise_id} />
         {ex && (
           <label className="field">
             <span>Machine notes</span>
@@ -297,10 +296,9 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
             />
           </label>
         )}
-        <MuscleTags exerciseId={log.exercise_id} />
         <div className="last-time">
           <span className="last-label">
-            Last time{prevDate ? ` · ${shortDate(prevDate)}` : ''}
+            Last time{prevDate ? `, ${shortDate(prevDate)}` : ''}
             {prevRating ? <Stars value={prevRating} /> : null}
             {prevGap !== null && (
               <span className="last-gap">
@@ -319,7 +317,7 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
               {prevSetNotes.map(({ s, n }) => (
                 <p key={s.id} className="last-note">
                   <span className="last-note-set">
-                    Set {n} · {fmtSet(s, displayUnit)}
+                    Set {n}: {fmtSet(s, displayUnit)}
                   </span>{' '}
                   {s.note!.trim()}
                 </p>
@@ -346,7 +344,7 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
         ))}
         {timing && (
           <p className="set-timing">
-            ⏱ <strong>{prettySeconds(timing.durationSec)}</strong> from first to last set · avg{' '}
+            <strong>{prettySeconds(timing.durationSec)}</strong> from first to last set, about{' '}
             <strong>{prettySeconds(timing.avgRestSec)}</strong> between sets
           </p>
         )}
@@ -369,10 +367,14 @@ export function ExerciseScreen({ date: routeDate, logId }: { date?: string; logI
             const id = addSet(log.id)
             setFocusSet(id)
             navigator.vibrate?.(12)
-            show({ id, text: `✓ Set ${sets.length + 1} added` })
+            show({ id, text: `Set ${sets.length + 1} added` })
           }}
         >
-          {flash?.text ?? '+ Add set'}
+          {flash?.text ?? (
+            <>
+              <PlusIcon /> Add set
+            </>
+          )}
         </button>
       </section>
 
@@ -434,7 +436,7 @@ function ExerciseLink({ log, date, isFirst, isLast, locked }: { log: Log; date: 
           <span className="log-card-title">{ex?.name ?? 'Unknown exercise'}</span>
           <span className="sets-inline">
             {sets.length ? fmtSets(sets, displayUnit) : 'No sets yet'}
-            {timing && <span className="muted"> · ⏱ {prettySeconds(timing.durationSec)}</span>}
+            {timing && <span className="muted">, {prettySeconds(timing.durationSec)}</span>}
           </span>
           {log.rating ? <Stars value={log.rating} /> : <span className="muted small">Not rated</span>}
         </span>
@@ -493,8 +495,8 @@ function MissingRepsSheet({
         <ul className="sheet-list">
           {items.map(({ s, n, log }) => (
             <li key={s.id}>
-              {ix.exercise.get(log.exercise_id)?.name ?? 'Exercise'} · set {n}
-              {s.weight !== null ? ` · ${s.weight}${s.unit}` : ''}
+              {ix.exercise.get(log.exercise_id)?.name ?? 'Exercise'}, set {n}
+              {s.weight !== null ? `, ${s.weight}${s.unit}` : ''}
             </li>
           ))}
         </ul>
@@ -579,7 +581,7 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
       {!lock.locked && (
         <div className="bottom-action">
           <a className="btn btn-primary btn-block btn-big" href={`#/log/${date}/add`}>
-            + Add exercise
+            Add exercise
           </a>
         </div>
       )}
@@ -616,34 +618,43 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
         </div>
         {dur !== null && <p className="hint">Duration {prettyDuration(dur)}</p>}
         <SplitPicker value={day ? daySplitIds(day) : []} onChange={(ids) => setDaySplits(date, ids)} />
-        <label className="check check-lg">
-          <input type="checkbox" checked={!!day?.pre_workout} onChange={(e) => updateDay(date, { pre_workout: e.target.checked })} />
-          Pre-workout ⚡
-        </label>
-        <div className="field">
-          <span>Day rating</span>
-          <Stars value={day?.rating ?? null} onChange={(rating) => updateDay(date, { rating })} />
-        </div>
-        <label className="field">
-          <span>Notes for the day</span>
-          <AutoTextarea
-            className="input"
-            rows={2}
-            value={day?.notes ?? ''}
-            onChange={(e) => updateDay(date, { notes: e.target.value || null })}
-          />
-        </label>
         </fieldset>
       </section>
 
       <section className="section">
         <h2>Exercises</h2>
-        {logs.length === 0 && (
-          <p className="hint">{lock.locked ? 'Nothing was logged on this day.' : 'Nothing logged for this day yet. Tap “+ Add exercise” below.'}</p>
+        {logs.length === 0 ? (
+          <p className="hint">{lock.locked ? 'Nothing was logged on this day.' : 'Nothing logged for this day yet. Tap “Add exercise” below.'}</p>
+        ) : (
+          <div className="exercise-list">
+            {logs.map((l, i) => (
+              <ExerciseLink key={l.id} log={l} date={date} isFirst={i === 0} isLast={i === logs.length - 1} locked={lock.locked} />
+            ))}
+          </div>
         )}
-        {logs.map((l, i) => (
-          <ExerciseLink key={l.id} log={l} date={date} isFirst={i === 0} isLast={i === logs.length - 1} locked={lock.locked} />
-        ))}
+      </section>
+
+      <section className="section">
+        <h2>How it went</h2>
+        <fieldset className="lock-scope card card-pad day-wrap" disabled={lock.locked}>
+          <div className="field">
+            <span>Day rating</span>
+            <Stars value={day?.rating ?? null} onChange={(rating) => updateDay(date, { rating })} />
+          </div>
+          <label className="check check-lg">
+            <input type="checkbox" checked={!!day?.pre_workout} onChange={(e) => updateDay(date, { pre_workout: e.target.checked })} />
+            Took pre-workout
+          </label>
+          <label className="field">
+            <span>Notes for the day</span>
+            <AutoTextarea
+              className="input"
+              rows={2}
+              value={day?.notes ?? ''}
+              onChange={(e) => updateDay(date, { notes: e.target.value || null })}
+            />
+          </label>
+        </fieldset>
       </section>
 
       {day && !lock.locked && (

@@ -1,6 +1,6 @@
 import { useDayPreview } from '../components/DayPreview'
 import { useEffect } from 'react'
-import { PageHeader, Stat } from '../components/Bits'
+import { PageHeader } from '../components/Bits'
 import { Feed } from '../components/Feed'
 import { Heatmap } from '../components/Heatmap'
 import { Freshness } from '../components/SaveStatus'
@@ -9,7 +9,7 @@ import { pruneEmptyLogs } from '../lib/actions'
 import { useIndex } from '../lib/derive'
 import { usePrefs } from '../lib/prefs'
 import { restLevel } from '../lib/stats'
-import { addDays, daysBetween, shortDate, today } from '../lib/dates'
+import { addDays, daysBetween, longDate, shortDate, today } from '../lib/dates'
 
 export function Home() {
   const ix = useIndex()
@@ -28,22 +28,32 @@ export function Home() {
   return (
     <div className="page">
       <PageHeader title={<h1 className="large-title">Gym</h1>} right={<Freshness />} />
-      <section className="section card card-pad">
-        <h2>Activity</h2>
-        <Heatmap values={ix.setsPerDate} onTap={preview.open} />
-      </section>
-      <section className="stats stats-3 stats-compact visit-hero" data-level={level}>
-        <Stat
-          label="Last visit"
-          value={since ?? '—'}
-          sub={since === null ? undefined : `day${since === 1 ? '' : 's'} ago · ${shortDate(last)}`}
-          highlight
-          tone={level === 'warn' ? 'warn' : level === 'ok' ? undefined : 'alert'}
-        />
-        <Stat label="Last 7 days" value={visits7} sub={visits7 === 1 ? 'visit' : 'visits'} highlight />
-        <Stat label="Last 30 days" value={visits30} sub={visits30 === 1 ? 'visit' : 'visits'} highlight />
+      <section className="visit-hero" data-level={level} aria-label="Last visit">
+        <div className="hero-top">
+          <span className="hero-num">{since ?? '–'}</span>
+          <span className="hero-text">
+            <strong>
+              {since === null ? 'No workouts yet' : since === 0 ? 'You trained today' : `day${since === 1 ? '' : 's'} since your last workout`}
+            </strong>
+            {last && since !== 0 && <span>{since === 1 ? 'Yesterday' : longDate(last)}</span>}
+          </span>
+        </div>
+        <div className="hero-row">
+          <span>
+            <b>{visits7}</b> {visits7 === 1 ? 'visit' : 'visits'} in the last 7 days
+          </span>
+          <span>
+            <b>{visits30}</b> in 30 days
+          </span>
+        </div>
       </section>
       <SplitGaps />
+      <section className="section">
+        <h2>Activity</h2>
+        <div className="card card-pad">
+          <Heatmap values={ix.setsPerDate} onTap={preview.open} />
+        </div>
+      </section>
       {preview.sheet}
       <section className="section">
         <h2>Gym sessions</h2>
@@ -88,7 +98,7 @@ function SplitGaps() {
           Edit
         </a>
       </div>
-      <div className="stats stats-3 stats-compact split-tiles">
+      <div className="stats stats-compact split-tiles">
         {rows.map((r) => {
           const late = r.since !== null && r.since > SPLIT_LATE_DAYS
           const cls = `stat split-tile${late ? ' tone-alert' : r.since !== null ? ' highlight' : ''}`
@@ -100,9 +110,9 @@ function SplitGaps() {
               </span>
               <span className="stat-value">{r.since ?? '—'}</span>
               <span className="stat-sub">
-                {r.last ? `day${r.since === 1 ? '' : 's'} ago · ${shortDate(r.last)}` : 'Not done yet'}
+                {!r.last ? 'Not done yet' : r.since === 0 ? 'Today' : `day${r.since === 1 ? '' : 's'} ago, ${shortDate(r.last)}`}
               </span>
-              {r.avgGap !== null && <span className="stat-sub muted">usually {Math.round(r.avgGap * 10) / 10}d</span>}
+              {r.avgGap !== null && <span className="stat-sub">usually every {Math.round(r.avgGap * 10) / 10} days</span>}
             </>
           )
           return (

@@ -30,8 +30,8 @@ export function fmtSet(s: GymSet, display: DisplayUnit, withArm = true) {
   return t
 }
 
-// "40kg×12 · 45kg×10 · 45kg×8 (each arm)": the suffix covers all sets when they are all each-arm.
-export function fmtSets(sets: GymSet[], display: DisplayUnit, sep = ' · ') {
+// "40kg×12, 45kg×10, 45kg×8 (each arm)": the suffix covers all sets when they are all each-arm.
+export function fmtSets(sets: GymSet[], display: DisplayUnit, sep = ', ') {
   if (!sets.length) return ''
   const allEach = sets.every((s) => s.per_arm && !s.side)
   const text = sets.map((s) => fmtSet(s, display, !allEach)).join(sep)

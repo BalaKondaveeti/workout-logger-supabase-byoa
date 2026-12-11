@@ -174,7 +174,7 @@ export function Weight() {
       </section>
 
       <section className="stats stats-3 stats-compact">
-        <Stat label="Latest" value={latest ? num(value(latest)) : '—'} sub={latest ? `${unit} · ${shortDate(latest.date)}` : 'no entries yet'} highlight />
+        <Stat label="Latest" value={latest ? num(value(latest)) : '—'} sub={latest ? `${unit}, ${shortDate(latest.date)}` : 'no entries yet'} highlight />
         <Stat label="7 days" value={ch7 === null ? '—' : signed(ch7)} sub={ch7 === null ? 'need more days' : `${unit} change`} />
         <Stat label="30 days" value={ch30 === null ? '—' : signed(ch30)} sub={ch30 === null ? 'need more days' : `${unit} change`} />
       </section>

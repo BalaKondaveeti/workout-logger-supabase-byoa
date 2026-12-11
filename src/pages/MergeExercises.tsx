@@ -24,7 +24,7 @@ export function MergeExercises({ from }: { from?: string }) {
         const m = e.primary_muscle_id ? ix.muscle.get(e.primary_muscle_id) : undefined
         const last = ix.logsOfExercise.get(e.id)?.[0]
         const n = ix.logsOfExercise.get(e.id)?.length ?? 0
-        const sub = [e.archived ? 'hidden' : '', n ? `${n}×` : '', last ? shortDate(ix.logDate(last)) : ''].filter(Boolean).join(' · ')
+        const sub = [e.archived ? 'hidden' : '', n ? `${n}×` : '', last ? shortDate(ix.logDate(last)) : ''].filter(Boolean).join(', ')
         return { id: e.id, label: e.name, color: m?.color, sub }
       })
 
@@ -91,7 +91,7 @@ export function MergeExercises({ from }: { from?: string }) {
                   key={n}
                   type="button"
                   className={`chip${name.trim() === n ? ' on' : ''}`}
-                  style={{ '--tag-color': 'var(--accent)' } as CSSProperties}
+                  style={{ '--tag-color': 'var(--data)' } as CSSProperties}
                   onClick={() => setName(n)}
                 >
                   {n}

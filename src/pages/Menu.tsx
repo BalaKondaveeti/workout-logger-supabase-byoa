@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from 'react'
 import { PageHeader } from '../components/Bits'
 import { ExerciseForm } from '../components/ExerciseForm'
 import { DateBadge, DayMeta, dayTimes, weekday } from '../components/Feed'
-import { RightIcon, TrashIcon } from '../components/Icons'
+import { PlusIcon, RightIcon, TrashIcon } from '../components/Icons'
 import { Export } from './Export'
 import { createDayType, createMuscle, resetPrimaryMuscles, restorePrimaryMuscles, deleteDayForever, deleteDayType, nextMuscleColor, restoreDay } from '../lib/actions'
 import { loadConfig } from '../lib/config'
@@ -68,7 +68,7 @@ function MenuHome({ email, onSignOut }: { email?: string; onSignOut: () => void 
         <h2>Units</h2>
         <div className="menu-group">
           <Item href="#/menu/units" label="Units & converter" detail={displayUnit === 'logged' ? 'As logged' : displayUnit} />
-          <Item href="#/menu/export" label="Export data" detail="CSV · text for AI" />
+          <Item href="#/menu/export" label="Export data" detail="CSV or text" />
         </div>
       </section>
       <section className="section">
@@ -177,7 +177,7 @@ function Exercises() {
       <PageHeader back="#/menu" title={<h1>Exercises</h1>} />
       <div className="grid-2">
         <a className="btn btn-primary" href="#/menu/exercises/new">
-          + Add exercise
+          <PlusIcon /> Add exercise
         </a>
         <a className="btn" href="#/merge">
           Merge two…
@@ -306,7 +306,7 @@ function PrefixTool() {
       </label>
       {p && (
         <p className="hint">
-          {without.length} without it · {withIt.length} already have it. Example: {p} {without[0]?.name ?? withIt[0]?.name.slice(p.length).trim() ?? 'Bench press'}
+          {without.length} without it, {withIt.length} already have it. Example: {p} {without[0]?.name ?? withIt[0]?.name.slice(p.length).trim() ?? 'Bench press'}
         </p>
       )}
       <div className="grid-2">

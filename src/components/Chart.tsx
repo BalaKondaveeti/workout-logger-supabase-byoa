@@ -54,7 +54,7 @@ export function Chart({
       <figcaption className="chart-readout">
         <span className="muted">{label}</span>
         <span>
-          <strong>{format(points[shown].value)}</strong> <span className="muted">· {shortDate(points[shown].date)}</span>
+          <strong>{format(points[shown].value)}</strong> <span className="muted">{shortDate(points[shown].date)}</span>
         </span>
       </figcaption>
       <svg
