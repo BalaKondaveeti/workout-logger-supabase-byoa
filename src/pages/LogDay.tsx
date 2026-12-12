@@ -87,12 +87,20 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
 
 // A time box whose picker "Reset" clears it. iOS resets to the input's default value, and React
 // keeps that equal to the current value, so Reset did nothing; we keep the default empty instead.
-function TimeInput(props: InputHTMLAttributes<HTMLInputElement>) {
+// iOS shows an empty time field as blank, so a `placeholder` is drawn over it while it's empty
+function TimeInput({ placeholder, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   const ref = useRef<HTMLInputElement>(null)
   useLayoutEffect(() => {
     if (ref.current) ref.current.defaultValue = ''
   })
-  return <input {...props} type="time" ref={ref} />
+  if (!placeholder) return <input {...props} type="time" ref={ref} />
+  const input = <input {...props} className={`${props.className ?? ''}${props.value ? '' : ' empty'}`} type="time" ref={ref} />
+  return (
+    <span className="time-field">
+      {input}
+      {!props.value && <span className="time-placeholder">{placeholder}</span>}
+    </span>
+  )
 }
 
 function SetRow({ set, n, date, focus, showSides, flash }: { set: GymSet; n: number; date: string; focus: boolean; showSides: boolean; flash: boolean }) {
@@ -586,7 +594,7 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
         </div>
       )}
 
-      <section className="section card card-pad">
+      <section className="section day-flat">
         <label className="field">
           <span>Date</span>
           <input
@@ -605,6 +613,7 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
               <div className="inline">
                 <TimeInput
                   className="input grow"
+                  placeholder="Not set"
                   aria-label={k === 'check_in' ? 'Check-in' : 'Check-out'}
                   value={hhmm(day?.[k] ?? null)}
                   onChange={(e) => updateDay(date, { [k]: e.target.value || null })}
@@ -618,6 +627,10 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
         </div>
         {dur !== null && <p className="hint">Duration {prettyDuration(dur)}</p>}
         <SplitPicker value={day ? daySplitIds(day) : []} onChange={(ids) => setDaySplits(date, ids)} />
+        <label className="check check-lg">
+          <input type="checkbox" checked={!!day?.pre_workout} onChange={(e) => updateDay(date, { pre_workout: e.target.checked })} />
+          Took pre-workout
+        </label>
         </fieldset>
       </section>
 
@@ -636,15 +649,11 @@ export function LogDay({ date: routeDate, focusLog }: { date?: string; focusLog?
 
       <section className="section">
         <h2>How it went</h2>
-        <fieldset className="lock-scope card card-pad day-wrap" disabled={lock.locked}>
+        <fieldset className="lock-scope day-wrap" disabled={lock.locked}>
           <div className="field">
             <span>Day rating</span>
             <Stars value={day?.rating ?? null} onChange={(rating) => updateDay(date, { rating })} />
           </div>
-          <label className="check check-lg">
-            <input type="checkbox" checked={!!day?.pre_workout} onChange={(e) => updateDay(date, { pre_workout: e.target.checked })} />
-            Took pre-workout
-          </label>
           <label className="field">
             <span>Notes for the day</span>
             <AutoTextarea

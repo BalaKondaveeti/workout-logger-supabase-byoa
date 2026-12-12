@@ -574,6 +574,42 @@ input[type='time'].input {
   align-items: center;
 }
 
+/* iOS centres date and time values; keep them left like every other field */
+input[type='date'].input::-webkit-date-and-time-value,
+input[type='time'].input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.time-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.time-field > .input {
+  width: 100%;
+}
+
+.time-placeholder {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: var(--font-size-input);
+  pointer-events: none;
+}
+
+/* hide the browser's own --:-- under ours */
+.time-field > .input.empty::-webkit-datetime-edit {
+  color: transparent;
+}
+
+.lock-scope:disabled .time-placeholder {
+  visibility: hidden;
+}
+
 .notepad {
   min-height: 60dvh;
 }
@@ -1388,6 +1424,7 @@ input[type='time'].input {
 
 .split-manage {
   align-self: flex-start;
+  padding: 0;
 }
 
 .icon-btn.danger-icon {
@@ -2293,6 +2330,11 @@ input[type='time'].input {
 
 .lock-scope.day-wrap {
   gap: var(--space-4);
+}
+
+/* a fieldset that is also a card keeps the card's padding (the reset above zeroes it) */
+.lock-scope.card-pad {
+  padding: var(--space-4);
 }
 
 /* the day's exercises: one grouped list, rows split by hairlines */
