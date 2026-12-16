@@ -129,3 +129,11 @@ export function DownIcon() {
     </svg>
   )
 }
+
+export function CheckIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2.5}>
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  )
+}

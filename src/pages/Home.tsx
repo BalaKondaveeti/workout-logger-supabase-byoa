@@ -3,13 +3,14 @@ import { useEffect } from 'react'
 import { PageHeader } from '../components/Bits'
 import { Feed } from '../components/Feed'
 import { Heatmap } from '../components/Heatmap'
+import { CheckIcon } from '../components/Icons'
 import { Freshness } from '../components/SaveStatus'
 import { daySplitIds } from '../lib/types'
 import { pruneEmptyLogs } from '../lib/actions'
 import { useIndex } from '../lib/derive'
 import { usePrefs } from '../lib/prefs'
 import { restLevel } from '../lib/stats'
-import { addDays, daysBetween, longDate, shortDate, today } from '../lib/dates'
+import { addDays, daysBetween, shortDate, today } from '../lib/dates'
 
 export function Home() {
   const ix = useIndex()
@@ -29,23 +30,26 @@ export function Home() {
     <div className="page">
       <PageHeader title={<h1 className="large-title">Gym</h1>} right={<Freshness />} />
       <section className="visit-hero" data-level={level} aria-label="Last visit">
-        <div className="hero-top">
+        {since === 0 ? (
+          <span className="hero-num hero-check">
+            <CheckIcon size={28} />
+          </span>
+        ) : (
           <span className="hero-num">{since ?? '–'}</span>
-          <span className="hero-text">
-            <strong>
-              {since === null ? 'No workouts yet' : since === 0 ? 'You trained today' : `day${since === 1 ? '' : 's'} since your last workout`}
-            </strong>
-            {last && since !== 0 && <span>{since === 1 ? 'Yesterday' : longDate(last)}</span>}
-          </span>
-        </div>
-        <div className="hero-row">
+        )}
+        <span className="hero-text">
+          <strong>
+            {since === null
+              ? 'No workouts yet'
+              : since === 0
+                ? 'Worked out today'
+                : `day${since === 1 ? '' : 's'} since your last workout`}
+          </strong>
           <span>
-            <b>{visits7}</b> {visits7 === 1 ? 'visit' : 'visits'} in the last 7 days
+            {since ? `Last on ${shortDate(last!)}. ` : ''}
+            {visits7} {visits7 === 1 ? 'visit' : 'visits'} in 7 days, {visits30} in 30
           </span>
-          <span>
-            <b>{visits30}</b> in 30 days
-          </span>
-        </div>
+        </span>
       </section>
       <SplitGaps />
       <section className="section">
@@ -108,11 +112,11 @@ function SplitGaps() {
                 <span className="dot" style={{ background: r.t.color }} />
                 <span className="ellipsis">{r.t.name}</span>
               </span>
-              <span className="stat-value">{r.since ?? '—'}</span>
+              <span className={`stat-value${r.since === 0 ? ' stat-value-word' : ''}`}>{r.since === null ? '—' : r.since === 0 ? 'Today' : `${r.since}d`}</span>
               <span className="stat-sub">
-                {!r.last ? 'Not done yet' : r.since === 0 ? 'Today' : `day${r.since === 1 ? '' : 's'} ago, ${shortDate(r.last)}`}
+                {!r.last ? 'Not done yet' : r.since === 0 ? 'Done today' : shortDate(r.last)}
+                {r.avgGap !== null && `, every ${Math.round(r.avgGap * 10) / 10}d`}
               </span>
-              {r.avgGap !== null && <span className="stat-sub">usually every {Math.round(r.avgGap * 10) / 10} days</span>}
             </>
           )
           return (

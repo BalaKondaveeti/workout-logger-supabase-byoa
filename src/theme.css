@@ -29,8 +29,9 @@
   --font-size-num: 22px; /* set inputs */
   --font-size-stat: 30px; /* numbers on stat sheets (display face) */
   --font-size-stat-sm: 28px;
-  --font-size-hero: 64px; /* days since last visit */
+  --font-size-hero: 40px; /* days since last visit */
   --font-size-hero-side: 30px; /* the other numbers on the status panel */
+  --hero-check: 44px; /* tick shown when you trained today */
   --font-size-weigh: 56px; /* the weigh-in number */
   --weigh-step: 56px; /* − / + buttons on the weigh-in */
   --font-size-star: 28px;
