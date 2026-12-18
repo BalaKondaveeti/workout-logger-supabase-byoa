@@ -48,3 +48,8 @@ after about a week idle), a notice links to the dashboard to restore it, with a 
 
 Every color, font, size, spacing and radius is a CSS variable in `src/theme.css` (iOS-style grouped cards with a green accent).
 (light + dark via `prefers-color-scheme`).
+
+## Home screen widget
+
+An iPhone widget (days since your last workout, splits, activity calendar) lives in
+[`widget/`](widget/README.md). It runs in the free Scriptable app.
